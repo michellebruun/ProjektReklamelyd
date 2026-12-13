@@ -14,5 +14,9 @@
         <Button Content="Administration og kategorisering af lydfiler" Click="KnapLydfiler_Click"
                 Padding="14,8" HorizontalAlignment="Left"/>
 
+        <!-- Funktion 2: Stationer og afspilning -->
+        <Button Content="Stationer og afspilning" Click="KnapStationer_Click"
+                Padding="14,8" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+
     </StackPanel>
 </Window>
