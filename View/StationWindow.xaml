@@ -1,0 +1,223 @@
+<Window x:Class="ProjektReklamelyd.View.StationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Stationer og afspilning" Height="820" Width="1300" WindowState="Maximized"
+        WindowStartupLocation="CenterScreen" FontSize="14" Closed="Window_Closed">
+
+    <!-- Fælles udseende for alle knapper i vinduet -->
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,6,6"/>
+        </Style>
+
+        <!-- Lille grå hjælpetekst -->
+        <Style x:Key="HjaelpeTekst" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Gray"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="420"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- =====================================================================
+             VENSTRE SIDE: stationer, playliste og afspiller
+             ===================================================================== -->
+        <Grid Grid.Column="0" Margin="0,0,12,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="190"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Stationer" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+
+            <!-- Søgefelt og knap til en ny station -->
+            <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                <TextBlock Text="Søg:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <Button DockPanel.Dock="Right" Content="+ Ny station" Click="KnapNy_Click" Margin="8,0,0,0"/>
+                <TextBox x:Name="txtSoeg" TextChanged="TxtSoeg_TextChanged" Padding="4"
+                         ToolTip="Søg i navn, genrer og emner"/>
+            </DockPanel>
+
+            <DataGrid x:Name="dataGridStationer" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" HeadersVisibility="Column" CanUserAddRows="False"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="LightGray"
+                      SelectionChanged="DataGridStationer_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Navn" Binding="{Binding Navn}" Width="*"/>
+                    <DataGridTextColumn Header="Genrer" Binding="{Binding GenrerTekst}" Width="2*"/>
+                    <DataGridTextColumn Header="Emner" Binding="{Binding EmnerTekst}" Width="2*"/>
+                    <DataGridTextColumn Header="Reklame" Binding="{Binding ReklameTekst}" Width="Auto"/>
+                    <DataGridTextColumn Header="Tale" Binding="{Binding TaleindslagTekst}" Width="Auto"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock x:Name="txtPlaylisteOverskrift" Grid.Row="3" Text="Playliste"
+                       FontSize="20" FontWeight="Bold" Margin="0,12,0,6"/>
+
+            <WrapPanel Grid.Row="4">
+                <Button Content="Gendan playliste" Click="KnapGendan_Click"
+                        ToolTip="Bygger en ny playliste ud fra stationens regler"/>
+                <Button Content="▶ Afspil" Click="KnapAfspil_Click"/>
+                <Button Content="Pause" Click="KnapPause_Click"/>
+                <Button Content="Næste" Click="KnapNaeste_Click"/>
+                <Button Content="■ Stop" Click="KnapStop_Click"/>
+            </WrapPanel>
+
+            <DataGrid x:Name="dataGridPlayliste" Grid.Row="5" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" HeadersVisibility="Column" CanUserAddRows="False"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="LightGray"
+                      MouseDoubleClick="DataGridPlayliste_MouseDoubleClick"
+                      ToolTip="Dobbeltklik på en linje for at afspille den">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding Nummer}" Width="Auto"/>
+                    <DataGridTextColumn Header="Titel" Binding="{Binding Lydfil.Titel}" Width="2*"/>
+                    <DataGridTextColumn Header="Type" Binding="{Binding Lydfil.Type}" Width="*"/>
+                    <DataGridTextColumn Header="Varighed" Binding="{Binding Lydfil.VarighedTekst}" Width="Auto"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- ===== Afspiller-panel: viser hvad der spiller lige nu ===== -->
+            <Border Grid.Row="6" Background="#F5F6F8" BorderBrush="#E0E2E6" BorderThickness="1"
+                    CornerRadius="8" Padding="12" Margin="0,10,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="220"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="AFSPILLER NU" FontSize="10" FontWeight="Bold" Foreground="#8A8F98"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border x:Name="badgeType" Background="#E8EEF9" CornerRadius="4"
+                                    Padding="6,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtNuType" FontSize="11" FontWeight="SemiBold" Foreground="#1F3A93"/>
+                            </Border>
+                            <TextBlock x:Name="txtNuTitel" FontSize="16" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="txtNuKategori" Style="{StaticResource HjaelpeTekst}" Margin="0,2,0,0"/>
+
+                        <ProgressBar x:Name="progressNu" Height="6" Minimum="0" Maximum="1"
+                                     Value="0" Foreground="#2F6FED" Margin="0,8,0,0"/>
+
+                        <TextBlock x:Name="txtTid" FontSize="11" Foreground="Gray" Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                        <TextBlock Text="NÆSTE" FontSize="10" FontWeight="Bold" Foreground="#8A8F98"/>
+                        <TextBlock x:Name="txtNaeste" Text="–" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock x:Name="txtStatus" Grid.Row="7" Margin="0,8,0,0" Foreground="DarkGreen"/>
+        </Grid>
+
+        <!-- =====================================================================
+             HØJRE SIDE: form til at oprette og redigere en station
+             ===================================================================== -->
+        <Border Grid.Column="1" BorderBrush="LightGray" BorderThickness="1" CornerRadius="6" Padding="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="txtOverskrift" Text="Ny station" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Navn"/>
+                    <TextBox x:Name="txtNavn" Padding="4" Margin="0,2,0,12"/>
+
+                    <!-- 1. Hvilke musikgenrer stationen må spille -->
+                    <TextBlock Text="Musikgenrer" FontWeight="SemiBold"/>
+                    <ListBox x:Name="listGenrer" SelectionMode="Multiple" Height="128" Margin="0,2,0,0">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Fluebenet hænger sammen med, om genren er valgt i listen -->
+                                <CheckBox Content="{Binding Navn}"
+                                          IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- 2. Hvilke emner reklamer og taleindslag må handle om -->
+                    <TextBlock Text="Emner" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                    <TextBlock Text="Bruges til at vælge reklamer og taleindslag." Style="{StaticResource HjaelpeTekst}"/>
+                    <ListBox x:Name="listEmner" SelectionMode="Multiple" Height="150" Margin="0,2,0,0">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Navn}"
+                                          IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- 3. Reglerne for playlisten -->
+                    <TextBlock Text="Regler for playlisten" FontWeight="SemiBold" Margin="0,14,0,4"/>
+
+                    <Grid Margin="0,2,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Reklame efter hver"
+                                   VerticalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtReklameHvert" Width="60"
+                                 Padding="4" Margin="8,0,8,6"
+                                 ToolTip="0 eller tomt felt = aldrig. Negative tal regnes som 0.&#10;Der spilles en jingle før hver reklameblok."/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="sang"
+                                   VerticalAlignment="Center" Margin="0,0,0,6"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Taleindslag efter hver"
+                                   VerticalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="txtTaleindslagHvert" Width="60"
+                                 Padding="4" Margin="8,0,8,6"
+                                 ToolTip="0 eller tomt felt = aldrig. Negative tal regnes som 0.&#10;Der spilles en jingle før hver taleblok."/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="sang"
+                                   VerticalAlignment="Center" Margin="0,0,0,6"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Ingen gentagelse inden for"
+                                   VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="txtIngenGentagelse" Width="60"
+                                 Padding="4" Margin="8,0,8,0"
+                                 ToolTip="Antal numre der mindst skal være mellem to ens lydfiler.&#10;0 eller tomt felt = ingen regel. Negative tal regnes som 0."/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="numre" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- 4. Knapper -->
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="Gem" Click="KnapGem_Click" FontWeight="Bold" MinWidth="80"/>
+                        <Button x:Name="knapSlet" Content="Slet" Click="KnapSlet_Click" MinWidth="80" IsEnabled="False"/>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

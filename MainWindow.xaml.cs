@@ -17,5 +17,13 @@ namespace ProjektReklamelyd
             lydfilWindow.Owner = this;
             lydfilWindow.ShowDialog();
         }
+
+        // Funktion 2: Stationer og afspilning
+        private void KnapStationer_Click(object sender, RoutedEventArgs e)
+        {
+            StationWindow stationWindow = new StationWindow();
+            stationWindow.Owner = this;
+            stationWindow.ShowDialog();
+        }
     }
 }

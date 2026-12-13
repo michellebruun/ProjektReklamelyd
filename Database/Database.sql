@@ -22,6 +22,9 @@ GO
 
 -- Slet tabellerne, hvis de findes.
 -- Rækkefølgen er vigtig på grund af fremmednøglerne.
+IF OBJECT_ID('dbo.StationEmne', 'U') IS NOT NULL DROP TABLE dbo.StationEmne;
+IF OBJECT_ID('dbo.StationMusikgenre', 'U') IS NOT NULL DROP TABLE dbo.StationMusikgenre;
+IF OBJECT_ID('dbo.Station', 'U') IS NOT NULL DROP TABLE dbo.Station;
 IF OBJECT_ID('dbo.LydfilEmne', 'U') IS NOT NULL DROP TABLE dbo.LydfilEmne;
 IF OBJECT_ID('dbo.Lydfil', 'U') IS NOT NULL DROP TABLE dbo.Lydfil;
 IF OBJECT_ID('dbo.Emne', 'U') IS NOT NULL DROP TABLE dbo.Emne;
@@ -79,6 +82,50 @@ CREATE TABLE dbo.LydfilEmne
 );
 GO
 
+-- Station: en "radiokanal" med genrer, emner og regler for playlisten.
+-- ReklameHvert og TaleindslagHvert er antal sange mellem reklamer/taleindslag.
+-- 0 betyder "aldrig". IngenGentagelse er antal numre, der mindst skal være
+-- mellem to ens lydfiler (0 = ingen regel).
+CREATE TABLE dbo.Station
+(
+    StationId INT IDENTITY(1,1) NOT NULL,
+    Navn NVARCHAR(100) NOT NULL,
+    ReklameHvert INT NOT NULL CONSTRAINT DF_Station_ReklameHvert DEFAULT 0,
+    TaleindslagHvert INT NOT NULL CONSTRAINT DF_Station_TaleindslagHvert DEFAULT 0,
+    IngenGentagelse INT NOT NULL CONSTRAINT DF_Station_IngenGentagelse DEFAULT 0,
+
+    CONSTRAINT PK_Station PRIMARY KEY (StationId),
+    CONSTRAINT UQ_Station_Navn UNIQUE (Navn),
+    CONSTRAINT CK_Station_ReklameHvert CHECK (ReklameHvert >= 0),
+    CONSTRAINT CK_Station_TaleindslagHvert CHECK (TaleindslagHvert >= 0),
+    CONSTRAINT CK_Station_IngenGentagelse CHECK (IngenGentagelse >= 0)
+);
+
+-- StationMusikgenre: hvilke musikgenrer en station må spille.
+-- Det er en mange-til-mange-tabel.
+CREATE TABLE dbo.StationMusikgenre
+(
+    StationId INT NOT NULL,
+    MusikgenreId INT NOT NULL,
+
+    CONSTRAINT PK_StationMusikgenre PRIMARY KEY (StationId, MusikgenreId),
+    CONSTRAINT FK_StationMusikgenre_Station FOREIGN KEY (StationId) REFERENCES dbo.Station (StationId),
+    CONSTRAINT FK_StationMusikgenre_Musikgenre FOREIGN KEY (MusikgenreId) REFERENCES dbo.Musikgenre (MusikgenreId)
+);
+
+-- StationEmne: hvilke emner en stations reklamer og taleindslag må handle om.
+-- Det er en mange-til-mange-tabel.
+CREATE TABLE dbo.StationEmne
+(
+    StationId INT NOT NULL,
+    EmneId INT NOT NULL,
+
+    CONSTRAINT PK_StationEmne PRIMARY KEY (StationId, EmneId),
+    CONSTRAINT FK_StationEmne_Station FOREIGN KEY (StationId) REFERENCES dbo.Station (StationId),
+    CONSTRAINT FK_StationEmne_Emne FOREIGN KEY (EmneId) REFERENCES dbo.Emne (EmneId)
+);
+GO
+
 -- =====================================================================
 --  Testdata
 --  Lydfilerne er Windows' egne lyde fra C:\Windows\Media,
@@ -130,4 +177,48 @@ INSERT INTO dbo.LydfilEmne (LydfilId, EmneId) VALUES
 (8, 1), (8, 9),     -- Julegaver: Shopping, Jul
 (9, 7),             -- Dagens vejr: Vejret
 (10, 5), (10, 6);   -- Sportsnyt: Sport, Nyheder
+GO
+
+-- =====================================================================
+--  Testdata til stationer
+-- =====================================================================
+
+DECLARE @stationMorgen INT;
+INSERT INTO dbo.Station (Navn, ReklameHvert, TaleindslagHvert, IngenGentagelse)
+VALUES (N'Morgenradio', 3, 4, 10);
+SET @stationMorgen = SCOPE_IDENTITY();
+
+INSERT INTO dbo.StationMusikgenre (StationId, MusikgenreId)
+SELECT @stationMorgen, MusikgenreId FROM dbo.Musikgenre
+WHERE Navn IN (N'Pop', N'Rock', N'Jazz', N'Klassisk');
+
+INSERT INTO dbo.StationEmne (StationId, EmneId)
+SELECT @stationMorgen, EmneId FROM dbo.Emne
+WHERE Navn IN (N'Shopping', N'Nyheder', N'Vejret');
+
+DECLARE @stationJul INT;
+INSERT INTO dbo.Station (Navn, ReklameHvert, TaleindslagHvert, IngenGentagelse)
+VALUES (N'Julestemning', 2, 5, 6);
+SET @stationJul = SCOPE_IDENTITY();
+
+INSERT INTO dbo.StationMusikgenre (StationId, MusikgenreId)
+SELECT @stationJul, MusikgenreId FROM dbo.Musikgenre
+WHERE Navn IN (N'Julemusik');
+
+INSERT INTO dbo.StationEmne (StationId, EmneId)
+SELECT @stationJul, EmneId FROM dbo.Emne
+WHERE Navn IN (N'Jul', N'Tilbud');
+
+DECLARE @stationRolig INT;
+INSERT INTO dbo.Station (Navn, ReklameHvert, TaleindslagHvert, IngenGentagelse)
+VALUES (N'Rolig eftermiddag', 4, 6, 8);
+SET @stationRolig = SCOPE_IDENTITY();
+
+INSERT INTO dbo.StationMusikgenre (StationId, MusikgenreId)
+SELECT @stationRolig, MusikgenreId FROM dbo.Musikgenre
+WHERE Navn IN (N'Jazz', N'Klassisk');
+
+INSERT INTO dbo.StationEmne (StationId, EmneId)
+SELECT @stationRolig, EmneId FROM dbo.Emne
+WHERE Navn IN (N'Sundhed', N'Lokalt');
 GO
