@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using ProjektReklamelyd.Database;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace ProjektReklamelyd
@@ -12,6 +13,15 @@ namespace ProjektReklamelyd
             MessageBox.Show("Der skete en uventet fejl:\n\n" + e.Exception.Message, "Fejl",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
+        }
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            DatabaseInitializer databaseInitializer =
+                new DatabaseInitializer();
+
+            databaseInitializer.Initialize();
         }
     }
 }
