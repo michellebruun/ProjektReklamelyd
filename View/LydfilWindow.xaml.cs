@@ -50,8 +50,7 @@ namespace ProjektReklamelyd.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Kunne ikke hente data fra databasen:\n\n" + ex.Message +
-                    "\n\nHar I kørt Database/Database.sql, og er connection string i appsettings.json rigtig?",
+                MessageBox.Show("Kunne ikke hente data fra databasen:\n\n" + ex.Message,
                     "Databasefejl", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
