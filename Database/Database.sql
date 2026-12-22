@@ -1,19 +1,4 @@
-﻿-- =====================================================================
---  Agerbæk Reklamelyd - Funktion 1: Administration og kategorisering af lydfiler
---
---  Sådan bruger I scriptet:
---   1. Forbind til (localdb)\MSSQLLocalDB
---      (i Visual Studio: View -> SQL Server Object Explorer)
---   2. Kør hele scriptet. Det opretter databasen ReklamelydDB,
---      tabellerne og noget testdata.
---
---  OBS: Scriptet sletter tabellerne og opretter dem igen,
---       så alle data starter forfra, hver gang scriptet køres.
--- =====================================================================
-
--- Opret databasen, hvis den ikke findes i forvejen.
--- (Bruger I en anden database, fx på skolens server, så slet de næste
---  fire linjer og vælg jeres egen database, før I kører scriptet.)
+﻿-- Opret databasen, hvis den ikke findes i forvejen.
 IF DB_ID('ReklamelydDB') IS NULL
     CREATE DATABASE ReklamelydDB;
 GO
