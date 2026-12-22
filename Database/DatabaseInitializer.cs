@@ -58,9 +58,7 @@ namespace ProjektReklamelyd.Database
             connection.Open();
 
             string query = @"
-                GO
                 USE ReklamelydDB;
-                GO
 
                 -- Slet tabellerne, hvis de findes.
                 -- Rækkefølgen er vigtig på grund af fremmednøglerne.
@@ -71,7 +69,6 @@ namespace ProjektReklamelyd.Database
                 IF OBJECT_ID('dbo.Lydfil', 'U') IS NOT NULL DROP TABLE dbo.Lydfil;
                 IF OBJECT_ID('dbo.Emne', 'U') IS NOT NULL DROP TABLE dbo.Emne;
                 IF OBJECT_ID('dbo.Musikgenre', 'U') IS NOT NULL DROP TABLE dbo.Musikgenre;
-                GO
 
                 -- Musikgenre: fx Pop, Rock og Jazz
                 CREATE TABLE dbo.Musikgenre
@@ -122,7 +119,6 @@ namespace ProjektReklamelyd.Database
                     CONSTRAINT FK_LydfilEmne_Lydfil FOREIGN KEY (LydfilId) REFERENCES dbo.Lydfil (LydfilId),
                     CONSTRAINT FK_LydfilEmne_Emne FOREIGN KEY (EmneId) REFERENCES dbo.Emne (EmneId)
                 );
-                GO
 
                 -- Station: en ""radiokanal"" med genrer, emner og regler for playlisten.
                 -- ReklameHvert og TaleindslagHvert er antal sange mellem reklamer/taleindslag.
@@ -166,7 +162,6 @@ namespace ProjektReklamelyd.Database
                     CONSTRAINT FK_StationEmne_Station FOREIGN KEY (StationId) REFERENCES dbo.Station (StationId),
                     CONSTRAINT FK_StationEmne_Emne FOREIGN KEY (EmneId) REFERENCES dbo.Emne (EmneId)
                 );
-                GO
 
                 -- =====================================================================
                 --  Testdata
@@ -263,7 +258,6 @@ namespace ProjektReklamelyd.Database
                 INSERT INTO dbo.StationEmne (StationId, EmneId)
                 SELECT @stationRolig, EmneId FROM dbo.Emne
                 WHERE Navn IN (N'Sundhed', N'Lokalt');
-                GO
                 END
             ";
 
