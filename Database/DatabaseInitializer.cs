@@ -264,6 +264,7 @@ namespace ProjektReklamelyd.Database
                 SELECT @stationRolig, EmneId FROM dbo.Emne
                 WHERE Navn IN (N'Sundhed', N'Lokalt');
                 GO
+                END
             ";
 
             using SqlCommand command =
